@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/admin-auth.php';
 
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
@@ -87,8 +88,10 @@ function listarProjetos(PDO $conexao): void
     }
 
     if ($busca !== '') {
-        $sql .= ' AND (titulo LIKE :busca OR stack_tecnologica LIKE :busca OR descricao LIKE :busca)';
-        $parametros['busca'] = "%{$busca}%";
+        $sql .= ' AND (titulo LIKE :busca_titulo OR stack_tecnologica LIKE :busca_stack OR descricao LIKE :busca_descricao)';
+        foreach (['busca_titulo', 'busca_stack', 'busca_descricao'] as $chave) {
+            $parametros[$chave] = "%{$busca}%";
+        }
     }
 
     $sql .= " ORDER BY {$ordem}";
@@ -244,6 +247,7 @@ try {
     }
 
     if ($metodo === 'GET' && $recurso === 'leads') {
+        exigirAdministrador();
         resumoLeads($conexao);
     }
 
@@ -252,6 +256,7 @@ try {
         $acao = (string)($corpo['acao'] ?? '');
 
         if ($acao === 'criar_projeto') {
+            exigirAdministrador();
             criarProjeto($conexao, $corpo);
         }
 
@@ -263,11 +268,13 @@ try {
     }
 
     if ($metodo === 'PUT') {
+            exigirAdministrador();
         $corpo = lerCorpoJson();
         atualizarProjeto($conexao, $corpo);
     }
 
     if ($metodo === 'DELETE') {
+            exigirAdministrador();
         excluirProjeto($conexao);
     }
 

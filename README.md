@@ -86,7 +86,7 @@ Implementação demonstrativa full stack para portfolio, com CRUD, API PHP e per
 
 ## Arquitetura e escopo real
 
-`index.php` usa `assets/js/index.js` e `api/portfolio.php`; `api/contacts.php` é uma API adicional de contatos, sem interface dedicada neste repositório. Não há autenticação/autorização nessas APIs. Validação de origem e cabeçalhos não equivalem a controle de acesso.
+`index.php` usa `assets/js/index.js` e `api/portfolio.php`; `api/contacts.php` é uma API adicional de contatos, sem interface dedicada neste repositório. Contatos, resumos de leads e escrita de projetos exigem autenticação administrativa no servidor. Listagem de projetos e envio de lead permanecem públicos.
 
 O sistema organiza catálogo de projetos e captura interessados; não implementa tarefas, sprints ou gestão de equipes. Os registros de exemplo no SQL são dados demonstrativos, não evidências de outros sistemas construídos pelo autor.
 
@@ -96,8 +96,14 @@ Consulte [API e dados](docs/API.md). O README interno detalhado foi preservado, 
 
 Requer PHP 8+, PDO MySQL/mbstring e MySQL/MariaDB. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` no ambiente do processo PHP, conforme [.env.example](.env.example). Não existe loader `.env`. Banco padrão: `sistema_contatos`.
 
-Revise e importe `gerenciador_e_criador_de_projetos/database.sql` em banco local novo antes de abrir a aplicação. O instalador PHP também escreve no banco; não o exponha como ferramenta pública. Nenhuma dessas operações foi executada nesta auditoria.
+Revise e importe `gerenciador_e_criador_de_projetos/database.sql` em banco local novo antes de abrir a aplicação. O instalador PHP também escreve no banco e aceita execução apenas por CLI. Nenhuma dessas operações foi executada nesta auditoria.
 
 ## Testes e próximos passos
 
-Implementação demonstrativa sem suíte automatizada ou deploy confirmado. Prioridades: autenticação, autorização para escrita, testes de contratos e proteção do instalador em futura alteração de código. PDO desativa emulação de prepares; consultas que repetem o mesmo placeholder de busca precisam de teste no MySQL utilizado. Não há licença versionada.
+Implementação demonstrativa com teste de integração HTTP/MySQL para buscas e controle de acesso. PDO usa consultas nativas com parâmetros únicos. Ainda requer revisão de limites de requisição, monitoramento e estratégia de autenticação para aplicações maiores. Não há licença versionada.
+
+## Administração e testes
+
+Configure `ADMIN_USER` e `ADMIN_PASSWORD_HASH` no ambiente PHP. Gere o hash com `password_hash` do PHP para uma senha exclusiva; não versione senha nem hash. Sem configuração, endpoints administrativos recusam acesso com 503. Use `api/admin.php` para autenticar no navegador e voltar ao painel. HTTP Basic requer HTTPS fora do loopback; configure HTTPS corretamente no servidor e limite tentativas no proxy. Não coloque credenciais em JavaScript ou armazenamento do navegador.
+
+O comando `php tests/integration.php` usa somente um banco cujo nome termina em `_test`, informado em `DB_NAME`. Veja o workflow de CI para os parâmetros. O teste cria fixtures sintéticas e verifica busca por múltiplas colunas, bloqueio sem autenticação, acesso com credenciais e bloqueio do instalador por HTTP. Bancos existentes não são migrados automaticamente.

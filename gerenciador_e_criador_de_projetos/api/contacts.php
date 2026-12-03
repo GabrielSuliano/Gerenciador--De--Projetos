@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/admin-auth.php';
+exigirAdministrador();
 
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
@@ -139,9 +141,9 @@ try {
         if ($busca !== '') {
             $consulta = $conexao->prepare("SELECT id, name, phone, email, company, favorite, created_at, updated_at
                 FROM contacts
-                WHERE name LIKE :search OR phone LIKE :search OR email LIKE :search OR company LIKE :search
+                WHERE name LIKE :search_name OR phone LIKE :search_phone OR email LIKE :search_email OR company LIKE :search_company
                 ORDER BY {$clausulaOrdem}");
-            $consulta->execute(['search' => "%{$busca}%"]);
+            $consulta->execute(array_fill_keys(['search_name', 'search_phone', 'search_email', 'search_company'], "%{$busca}%"));
         } else {
             $consulta = $conexao->query("SELECT id, name, phone, email, company, favorite, created_at, updated_at
                 FROM contacts

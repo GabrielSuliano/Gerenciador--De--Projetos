@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/index.css" />
 </head>
 <body>
+<a href="api/admin.php">Entrar na administração</a>
     <header class="container glass">
         <nav class="nav">
             <div class="brand"><span class="brand-dot"></span> Portfolio OS</div>
