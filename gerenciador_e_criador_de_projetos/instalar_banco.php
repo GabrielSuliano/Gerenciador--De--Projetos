@@ -1,6 +1,13 @@
 <?php
 
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+
+
 
 header('Content-Type: text/html; charset=utf-8');
 

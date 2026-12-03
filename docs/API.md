@@ -22,7 +22,7 @@ Exemplo somente leitura em banco local já inicializado:
 curl "http://localhost:8000/api/portfolio.php?recurso=projetos"
 ```
 
-`portfolio.php` responde `ok`, `dados` nas leituras; `contacts.php` usa `ok`, `data`, `message`. As APIs não implementam autenticação.
+`portfolio.php` responde `ok`, `dados` nas leituras; `contacts.php` usa `ok`, `data`, `message`. Contatos, resumo de leads e escrita de projetos exigem autenticação administrativa HTTP Basic, com `ADMIN_USER` e `ADMIN_PASSWORD_HASH` no ambiente. Catálogo e criação de leads continuam públicos. Acesse `/api/admin.php` para autenticar no navegador. Fora do loopback, é obrigatório HTTPS.
 
 ## Dados
 
