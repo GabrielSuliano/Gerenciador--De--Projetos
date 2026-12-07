@@ -1,109 +1,36 @@
-# Gerenciador de Projetos
+# Projetos e contatos
 
-Projeto web em PHP, MySQL e JavaScript com duas frentes: um Portfolio OS para catalogar projetos e capturar leads, e uma API de CRM de contatos para cadastro, busca, edicao, favoritos e exclusao.
+Painel para organizar os projetos de um portfólio e receber mensagens de interessados. Permite filtrar o catálogo, marcar destaques e exportar a seleção em JSON. O repositório também tem uma API de contatos, sem interface própria.
 
-O codigo principal esta em:
+Feito com PHP, MySQL e JavaScript. O acesso ao banco usa PDO.
 
-```text
-gerenciador_e_criador_de_projetos/
-```
+## Configuração local
 
-## Recursos
+Você precisa de PHP 8 ou superior, PDO MySQL, mbstring e MySQL/MariaDB.
 
-- Listagem de projetos com filtros e ordenacao.
-- Criacao de projetos pelo formulario.
-- Marcacao de projetos em destaque.
-- Exclusao de projetos.
-- Captura de leads de contato.
-- Exportacao de projetos filtrados em JSON.
-- Tema claro/escuro salvo no navegador.
-- API REST para contatos e portfolio.
-- Instalador de banco via PHP.
+Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS` no ambiente do PHP. O arquivo [.env.example](.env.example) serve de referência; ele não é carregado automaticamente.
 
-## Stack
-
-- PHP 8+
-- MySQL ou MariaDB
-- PDO
-- HTML5
-- CSS3
-- JavaScript puro
-
-## Estrutura
-
-```text
-gerenciador_e_criador_de_projetos/
-├── api/
-│   ├── contacts.php
-│   └── portfolio.php
-├── config/
-│   └── database.php
-├── assets/
-├── database.sql
-├── instalar_banco.php
-└── index.php
-```
-
-## Como rodar
+Importe `gerenciador_e_criador_de_projetos/database.sql` em um banco local novo. Outra opção é executar o instalador pela linha de comando:
 
 ```bash
-cd gerenciador_e_criador_de_projetos
-php -S localhost:8000
+php gerenciador_e_criador_de_projetos/instalar_banco.php
+php -S localhost:8000 -t gerenciador_e_criador_de_projetos
 ```
 
-Depois acesse:
+Abra `http://localhost:8000/index.php`.
 
-```text
-http://localhost:8000/index.php
+## Administração
+
+Defina `ADMIN_USER` e `ADMIN_PASSWORD_HASH` no ambiente. O hash deve ser gerado com `password_hash` do PHP para uma senha sua, sem salvar esses valores no repositório. Acesse `/api/admin.php` para autenticar no navegador.
+
+Contatos, resumo de mensagens e alterações no catálogo exigem autenticação. A consulta de projetos e o envio de mensagem ficam públicos. Fora do ambiente local, a autenticação exige HTTPS.
+
+## API e testes
+
+As rotas e os campos aceitos estão em [docs/API.md](docs/API.md).
+
+```bash
+php tests/integration.php
 ```
 
-## Banco de dados
-
-Voce pode criar as tabelas de duas formas:
-
-1. Abrindo `http://localhost:8000/instalar_banco.php`.
-2. Importando manualmente o arquivo `database.sql` no MySQL.
-
-Variaveis aceitas pela conexao:
-
-- `DB_HOST`
-- `DB_PORT`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASS`
-
-## Documentacao detalhada
-
-Ha um README tecnico mais completo dentro da pasta do projeto:
-
-```text
-gerenciador_e_criador_de_projetos/README.md
-```
-
-## Status
-
-Implementação demonstrativa full stack para portfolio, com CRUD, API PHP e persistencia em MySQL.
-
-## Arquitetura e escopo real
-
-`index.php` usa `assets/js/index.js` e `api/portfolio.php`; `api/contacts.php` é uma API adicional de contatos, sem interface dedicada neste repositório. Contatos, resumos de leads e escrita de projetos exigem autenticação administrativa no servidor. Listagem de projetos e envio de lead permanecem públicos.
-
-O sistema organiza catálogo de projetos e captura interessados; não implementa tarefas, sprints ou gestão de equipes. Os registros de exemplo no SQL são dados demonstrativos, não evidências de outros sistemas construídos pelo autor.
-
-Consulte [API e dados](docs/API.md). O README interno detalhado foi preservado, com correções das referências a arquivos ausentes.
-
-## Preparação local
-
-Requer PHP 8+, PDO MySQL/mbstring e MySQL/MariaDB. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` no ambiente do processo PHP, conforme [.env.example](.env.example). Não existe loader `.env`. Banco padrão: `sistema_contatos`.
-
-Revise e importe `gerenciador_e_criador_de_projetos/database.sql` em banco local novo antes de abrir a aplicação. O instalador PHP também escreve no banco e aceita execução apenas por CLI. Nenhuma dessas operações foi executada nesta auditoria.
-
-## Testes e próximos passos
-
-Implementação demonstrativa com teste de integração HTTP/MySQL para buscas e controle de acesso. PDO usa consultas nativas com parâmetros únicos. Ainda requer revisão de limites de requisição, monitoramento e estratégia de autenticação para aplicações maiores. Não há licença versionada.
-
-## Administração e testes
-
-Configure `ADMIN_USER` e `ADMIN_PASSWORD_HASH` no ambiente PHP. Gere o hash com `password_hash` do PHP para uma senha exclusiva; não versione senha nem hash. Sem configuração, endpoints administrativos recusam acesso com 503. Use `api/admin.php` para autenticar no navegador e voltar ao painel. HTTP Basic requer HTTPS fora do loopback; configure HTTPS corretamente no servidor e limite tentativas no proxy. Não coloque credenciais em JavaScript ou armazenamento do navegador.
-
-O comando `php tests/integration.php` usa somente um banco cujo nome termina em `_test`, informado em `DB_NAME`. Veja o workflow de CI para os parâmetros. O teste cria fixtures sintéticas e verifica busca por múltiplas colunas, bloqueio sem autenticação, acesso com credenciais e bloqueio do instalador por HTTP. Bancos existentes não são migrados automaticamente.
+O teste precisa de um banco novo com nome terminado em `_test`. Ele verifica buscas e controle de acesso por HTTP. A configuração usada no CI está em [.github/workflows/quality.yml](.github/workflows/quality.yml).
