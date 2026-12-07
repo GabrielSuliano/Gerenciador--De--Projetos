@@ -28,4 +28,4 @@ curl "http://localhost:8000/api/portfolio.php?recurso=projetos"
 
 `database.sql` cria `contacts`, `portfolio_projetos` e `portfolio_leads` em `sistema_contatos`. Não há FKs entre essas tabelas. Nome, telefone e e-mail de contatos têm UNIQUE. O seed de catálogo é fictício.
 
-Não há migrations incrementais. A importação é manual, em banco local, e não foi executada nesta revisão.
+Não há migrations incrementais. Importe o esquema manualmente em um banco local novo.
